@@ -72,13 +72,26 @@ class Roadmap:
         s.add(self.all)
         s.kept=[self.all]
     def finish(self,s):
-        for i,line in enumerate(["Learning by choosing better splits.","Learning by adjusting parameters using gradients."]):
-            sub=self.subs[i]
-            s.play(Transform(sub,txt(line,21,MUTED,*sub.get_center()[:2],width=5.67)),run_time=.40)
-        s.play(FadeIn(txt("Different algorithms. One goal: learning from data.",28,INK,0,-2.83)),run_time=.5)
+        for i, line in enumerate([
+            "Learning by choosing better splits.",
+            "Learning by adjusting parameters using gradients.",
+        ]):
+            sub = self.subs[i]
+            s.play(Transform(sub, txt( line, 21, MUTED, *sub.get_center()[:2], width=5.67,),), run_time=0.40,)
+
+        s.play(FadeIn(txt( "Different algorithms. One goal: learning from data.", 28, INK, 0, -2.65,)), run_time=0.5,)
         s.pause()
-        s.play(FadeIn(txt("Don't just use machine learning. Understand it.",24,GOLD,0,-3.47)),run_time=.5)
-        s.wait(.35)
+
+        s.play(FadeIn(txt("Don't just use machine learning. Understand it.", 24, GOLD,0, -3.18,)),run_time=0.5,)
+
+        # Display your GitHub profile beneath the final message.
+        s.play(FadeIn(txt("github.com/ni8vik", 21, TEAL, 0, -3.65, mono=True,)), run_time=0.5,)
+        s.wait(0.35)
+        
+            qr = github_qr( "https://github.com/ni8vik", size=1.05, x=5.65, y=-3.15,)
+
+        s.play(FadeIn(qr), run_time=0.5)
+     
 def transition(s,road):
     s.heading("Decision Tree","A tree learns by choosing better questions.")
     s.note("But what if a model could learn by correcting its own mistakes?")
@@ -91,3 +104,12 @@ def transition(s,road):
     s.pause()
     s.note("To understand how a neural network learns, we first need to understand change.")
     s.end_page()
+
+qr = github_qr(
+    "https://github.com/ni8vik",
+    size=1.05,
+    x=5.65,
+    y=-3.15,
+)
+
+self.play(FadeIn(qr), run_time=0.5)

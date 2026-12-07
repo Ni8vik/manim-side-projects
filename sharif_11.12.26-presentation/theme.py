@@ -6,29 +6,38 @@ import tokenize
 from textwrap import dedent
 from manim import *
 import manimpango
+import qrcode
 BG, PANEL, BORDER = "#090B10", "#151B26", "#263447"
 TEAL, PINK, VIOLET, GOLD = "#5BC0BE", "#C23E73", "#7162A3", "#B49A5B"
 INK, MUTED = "#E2E8F0", "#8491A5"
 CLASS = (TEAL,PINK)
+
 def select_font(names, generic):
     installed = {f.casefold():f for f in manimpango.list_fonts()}
     return next((installed[f.casefold()] for f in names if f.casefold() in installed),generic)
 SANS=select_font(["Inter","Segoe UI","Arial","DejaVu Sans","Liberation Sans"],"sans-serif")
 MONO=select_font(["JetBrains Mono","Cascadia Mono","Consolas","DejaVu Sans Mono","Liberation Mono"],"monospace")
+
 def pt(x,y): return np.array([x,y,0.])
+
 def txt(s,size=26,color=INK,x=0,y=0,width=None,mono=False):
     m=Text(str(s),font=MONO if mono else SANS,font_size=size,color=color,disable_ligatures=True)
     if width and m.width>width: m.scale_to_fit_width(width)
     return m.move_to(pt(x,y))
+
 def box(w,h,x=0,y=0,color=BORDER,fill=PANEL):
     return RoundedRectangle(width=w,height=h,corner_radius=.15,stroke_color=color,stroke_width=1.6,fill_color=fill,fill_opacity=1).move_to(pt(x,y))
+
 def title(chapter,heading):
     return VGroup(txt(chapter.upper(),17,TEAL,-6.55,3.47,mono=True).align_to(pt(-6.55,0),LEFT),
         txt(heading,40,INK,-6.55,2.77,width=13).align_to(pt(-6.55,0),LEFT),
         Line(pt(-6.55,2.27),pt(6.55,2.27),color=BORDER,stroke_width=2))
+    
 def caption(s): return txt(s,24,INK,0,-3.38,width=13)
+
 def arrow(a,b,color=MUTED):
     return Arrow(a,b,buff=.045,color=color,stroke_width=2.6,max_tip_length_to_length_ratio=.17,tip_length=.14)
+
 def numbered_axes(xr,yr,w,h,cx,cy):
     ax=Axes(x_range=xr,y_range=yr,x_length=w,y_length=h,tips=False,axis_config={"color":MUTED,"stroke_width":1.5,"tick_size":.05}).move_to(pt(cx,cy))
     labels=VGroup()
@@ -37,6 +46,58 @@ def numbered_axes(xr,yr,w,h,cx,cy):
     for v in np.arange(yr[0]+yr[2],yr[1]+.0001,yr[2]):
         labels.add(txt(f"{v:g}",18,MUTED).next_to(ax.c2p(xr[0],v),LEFT,buff=.12))
     return ax,labels
+
+def github_qr(
+    url="https://github.com/ni8vik",
+    size=1.05,
+    x=5.65,
+    y=-3.15,
+):
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=1,
+        border=4,
+    )
+
+    qr.add_data(url)
+    qr.make(fit=True)
+
+    matrix = qr.get_matrix()
+    n = len(matrix)
+    cell_size = size / n
+
+    background = Square(
+        side_length=size + 0.10,
+        stroke_color=TEAL,
+        stroke_width=1.2,
+        fill_color=INK,
+        fill_opacity=1,
+    ).move_to(pt(x, y))
+
+    modules = VGroup()
+
+    left = x - size / 2
+    top = y + size / 2
+
+    for row, values in enumerate(matrix):
+        for col, enabled in enumerate(values):
+            if enabled:
+                module = Square(
+                    side_length=cell_size + 0.002,
+                    stroke_width=0,
+                    fill_color=BG,
+                    fill_opacity=1,
+                ).move_to(
+                    pt(
+                        left + (col + 0.5) * cell_size,
+                        top - (row + 0.5) * cell_size,
+                    )
+                )
+                modules.add(module)
+
+    return VGroup(background, modules)
+
 class CodePanel(VGroup):
     """Measure rows as monospace text with token colors and explicit leading columns."""
     def __init__(self,filename,source,w=6.4,h=3.3,x=0,y=0,size=22):
